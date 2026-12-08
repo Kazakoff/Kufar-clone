@@ -6,7 +6,7 @@ export default function ImageView({ src, hasImage, alt, height = 220 }) {
   useEffect(() => setFailed(false), [src]);
   if (!hasImage || failed) {
     return (
-      <Box sx={{ height, bgcolor: '#eeeeee', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <Box sx={{ height, bgcolor: '#21262d', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <Typography color="text.secondary">Нет фото</Typography>
       </Box>
     );

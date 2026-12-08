@@ -4,7 +4,14 @@ import ImageView from './ImageView';
 
 export default function ItemCard({ item }) {
   return (
-    <Card component={Link} to={`/items/${item.id}`} sx={{ color: 'inherit', textDecoration: 'none', height: '100%' }}>
+    <Card component={Link} to={`/items/${item.id}`} sx={{
+      bgcolor: 'background.paper',
+      color: 'inherit',
+      textDecoration: 'none',
+      height: '100%',
+      transition: 'border-color 120ms ease',
+      '&:hover': { borderColor: 'text.secondary' }
+    }}>
       <ImageView src={item.imageUrl} hasImage={item.hasImage} alt={item.title} />
       <CardContent>
         <Typography variant="h6">{item.title}</Typography>

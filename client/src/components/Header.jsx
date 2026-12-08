@@ -7,7 +7,7 @@ export default function Header() {
   const { user } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   return (
-    <AppBar position="static" sx={{ bgcolor: '#f5c400', color: '#222' }}>
+    <AppBar position="static" sx={{ bgcolor: 'background.paper', color: 'text.primary', borderBottom: 1, borderColor: 'divider' }}>
       <Toolbar sx={{ gap: 2, flexWrap: 'wrap' }}>
         <Typography component={Link} to="/" variant="h6" sx={{ color: 'inherit', textDecoration: 'none', flexGrow: 1 }}>
           Kufar
