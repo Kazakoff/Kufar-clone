@@ -1,0 +1,21 @@
+package by.kufar.controller;
+
+import by.kufar.dto.UserResponse;
+import by.kufar.service.UserService;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/users")
+public class UserController {
+    private final UserService users;
+    public UserController(UserService users) { this.users = users; }
+
+    @GetMapping("/me")
+    public UserResponse me(Authentication authentication) {
+        return users.get(((Number) authentication.getPrincipal()).longValue());
+    }
+
+    @GetMapping("/{id}")
+    public UserResponse get(@PathVariable Long id) { return users.get(id); }
+}

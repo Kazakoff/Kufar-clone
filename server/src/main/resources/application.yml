@@ -1,0 +1,24 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/kufar_db}
+    username: ${SPRING_DATASOURCE_USERNAME:kufar}
+    password: ${SPRING_DATASOURCE_PASSWORD:kufar}
+  jpa:
+    hibernate:
+      ddl-auto: create
+    defer-datasource-initialization: true
+    open-in-view: false
+  sql:
+    init:
+      mode: always
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 3MB
+
+server:
+  error:
+    include-message: never
+
+app:
+  jwt-secret: ${JWT_SECRET:local-development-secret-change-this-to-at-least-32-bytes}

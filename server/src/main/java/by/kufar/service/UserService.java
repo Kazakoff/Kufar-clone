@@ -1,0 +1,51 @@
+package by.kufar.service;
+
+import by.kufar.dto.RegisterRequest;
+import by.kufar.dto.UserResponse;
+import by.kufar.mapper.UserMapper;
+import by.kufar.model.AppUser;
+import by.kufar.repository.UserRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+public class UserService {
+    private final UserRepository users;
+    private final UserMapper mapper;
+    private final PasswordEncoder encoder;
+
+    public UserService(UserRepository users, UserMapper mapper, PasswordEncoder encoder) {
+        this.users = users;
+        this.mapper = mapper;
+        this.encoder = encoder;
+    }
+
+    public UserResponse register(RegisterRequest request) {
+        String email = request.email() == null || request.email().isBlank() ? null : request.email().trim();
+        if (users.existsByLogin(request.login()) || (email != null && users.existsByEmail(email)))
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Login or email is already registered");
+        AppUser user = mapper.toEntity(request);
+        user.setEmail(email);
+        user.setPassword(encoder.encode(request.password()));
+        return mapper.toResponse(users.save(user));
+    }
+
+    public UserResponse get(Long id) {
+        return mapper.toResponse(users.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found")));
+    }
+
+    public AppUser getEntity(Long id) {
+        return users.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+    }
+
+    public AppUser authenticate(String login, String password) {
+        AppUser user = users.findByLogin(login).orElse(null);
+        if (user == null || !encoder.matches(password, user.getPassword()))
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid login or password");
+        return user;
+    }
+}
