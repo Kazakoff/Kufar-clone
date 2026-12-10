@@ -13,11 +13,20 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/items")
+/**
+ * REST-контроллер объявлений.
+ * HTTP-контроллер не должен выполнять сложную логику: он проверяет входные
+ * параметры на минимальном уровне и передает работу в ItemService.
+ */
 public class ItemController {
     private final ItemService items;
     public ItemController(ItemService items) { this.items = items; }
 
-    // Параметры поиска и сортировки передаются в сервис для фильтрации и формирования ответа.
+    /**
+     * Возвращает список объявлений с необязательной фильтрацией и сортировкой.
+     * Параметр sortBy задает поле БД, а direction - порядок asc или desc.
+     * Самые сложные проверки выполняются в сервисе, поэтому контроллер остается простым.
+     */
     @GetMapping
     public List<ItemResponse> search(
             @RequestParam(required = false) String keyword,

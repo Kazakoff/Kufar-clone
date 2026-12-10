@@ -4,7 +4,11 @@ import jakarta.validation.constraints.*;
 import org.springframework.web.multipart.MultipartFile;
 import java.math.BigDecimal;
 
-// Входная модель создания объявления: Bean Validation проверяет значения до выполнения контроллера.
+/**
+ * Входной DTO создания объявления.
+ * Класс предназначен только для HTTP-запроса: аннотации Jakarta Validation
+ * проверяют обязательные поля и ограничения длины до вызова основного метода контроллера.
+ */
 public class ItemCreateRequest {
     @NotBlank @Size(max = 200)
     private String title;

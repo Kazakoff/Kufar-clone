@@ -2,5 +2,8 @@ package by.kufar.dto;
 
 import jakarta.validation.constraints.NotBlank;
 
-// Запрос входа содержит логин и пароль в открытом виде только на транспортном уровне HTTPS.
+/**
+ * Входной DTO запроса аутентификации.
+ * Оба поля обязательны: пустые значения должны отклоняться до обращения к базе данных.
+ */
 public record LoginRequest(@NotBlank String login, @NotBlank String password) {}

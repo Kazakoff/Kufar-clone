@@ -12,8 +12,17 @@ import java.util.List;
 import java.util.Map;
 
 @RestControllerAdvice
+/**
+ * Глобальный обработчик исключений REST API.
+ * RestControllerAdvice перехватывает ошибки контроллеров и возвращает единый
+ * ответ формата Problem Details вместо зависящего от сервера текста ошибки.
+ */
 public class ApiExceptionHandler {
-    // Преобразует ошибки валидации в единый формат RFC 7807 и показывает каждое нарушенное поле.
+    /**
+     * Обрабатывает ошибки Jakarta Validation.
+     * Преобразует их в ProblemDetail с HTTP 400 и возвращает отдельный список
+     * field/message для каждого поля, которое не прошло проверку.
+     */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     ProblemDetail validation(MethodArgumentNotValidException ex, HttpServletRequest request) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Validation failed");
@@ -27,17 +36,20 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     ProblemDetail uploadTooLarge(MaxUploadSizeExceededException ex, HttpServletRequest request) {
+        // Спринг перехватил загрузку до контроллера; ответ приводит размер к лимиту приложения.
         return problem(HttpStatus.BAD_REQUEST, "Image must be 2 MB or smaller", request);
     }
 
     @ExceptionHandler(ResponseStatusException.class)
     ProblemDetail status(ResponseStatusException ex, HttpServletRequest request) {
+        // Состояние и текст исключения сохраняются, чтобы контролируемые ошибки не превращались в 500.
         HttpStatus status = HttpStatus.valueOf(ex.getStatusCode().value());
         return problem(status, ex.getReason() == null ? status.getReasonPhrase() : ex.getReason(), request);
     }
 
     @ExceptionHandler(Exception.class)
     ProblemDetail unexpected(Exception ex, HttpServletRequest request) {
+        // Служебные детали исключения намеренно не возвращаются клиенту.
         return problem(HttpStatus.INTERNAL_SERVER_ERROR, "Unexpected server error", request);
     }
 

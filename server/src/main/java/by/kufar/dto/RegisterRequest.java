@@ -4,7 +4,11 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-// Record описывает поля регистрации и одновременно задает ограничения серверной валидации.
+/**
+ * Входной DTO регистрации.
+ * Аннотации задают формат и размер данных до сохранения в БД.
+ * Необязательные профилирующие поля имеют nullable-поведение или нулевую длину в зависимости от данных клиента.
+ */
 public record RegisterRequest(
         @NotBlank @Size(max = 50) String login,
         @NotBlank @Size(min = 6, max = 100) String password,

@@ -7,6 +7,10 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/users")
+/**
+ * REST-контроллер данных пользователя.
+ * Публичный GET по идентификатору и защищенный GET /me используют один сервис.
+ */
 public class UserController {
     private final UserService users;
     public UserController(UserService users) { this.users = users; }

@@ -7,6 +7,10 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
 @Mapper(componentModel = "spring")
+/**
+ * MapStruct-мэппер для преобразования сущности Item в DTO и обратно.
+ * Мэппер не должен раскрывать сущности JPA клиенту и централизует правила построения ответа.
+ */
 public interface ItemMapper {
     // Для JSON формируется ссылка на эндпоинт изображения; сам массив байтов не отдается в ответе.
     @Mapping(target = "imageUrl", expression = "java(\"/api/items/\" + item.getId() + \"/image\")")

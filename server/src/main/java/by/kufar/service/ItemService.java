@@ -16,6 +16,11 @@ import java.util.Locale;
 import java.util.Set;
 
 @Service
+/**
+ * Бизнес-логика работы с объявлениями.
+ * Содержит правила поиска, сортировки, загрузки изображения и привязки объявления к продавцу.
+ * Репозиторий отвечает за работу с БД, а сервис определяет допустимое поведение приложения.
+ */
 public class ItemService {
     // Ограничения дублируют настройки загрузки и дополнительно защищают логику публикации.
     private static final long MAX_IMAGE_SIZE = 2 * 1024 * 1024;
@@ -33,7 +38,12 @@ public class ItemService {
 
     @Transactional(readOnly = true)
     public List<ItemResponse> search(String keyword, String city, Long sellerId, String sortBy, String direction) {
-        // Неизвестные поля и направление сортировки отклоняются вместо передачи данных в БД неявно.
+        /*
+         * Сначала проверяются параметры сортировки, которые влияют на SQL.
+         * Затем загружаются объявления и строковые фильтры применяются последовательно.
+         * Пустые значения keyword и city означают отсутствие соответствующего фильтра.
+         */
+        // Белый список полей сортировки защищает от передачи произвольного текста в JPA.
         if (!SORT_FIELDS.contains(sortBy)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported sortBy");
         if (!direction.equalsIgnoreCase("asc") && !direction.equalsIgnoreCase("desc"))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "direction must be asc or desc");
@@ -54,6 +64,10 @@ public class ItemService {
     @Transactional(readOnly = true)
     public ItemResponse get(Long id) { return mapper.toResponse(find(id)); }
 
+    /**
+     * Возвращает сущность объявления для чтения изображения или проверки существования.
+     * Не найденный идентификатор преобразуется в контролируемое исключение HTTP 404.
+     */
     @Transactional(readOnly = true)
     public Item find(Long id) {
         return items.findById(id)
@@ -63,7 +77,11 @@ public class ItemService {
     @Transactional
     public ItemResponse create(ItemCreateRequest request, Long userId) {
         var file = request.getImage();
-        // Проверяем наличие и тип файла до чтения его содержимого в байтовый массив.
+        /*
+         * Проверка выполняется в безопасной последовательности:
+         * наличие -> размер -> MIME-тип -> чтение байтов.
+         * На каждом этапе неверные данные возвращают понятную клиенту ошибку HTTP 400.
+         */
         if (file == null || file.isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Image is required");
         if (file.getSize() > MAX_IMAGE_SIZE) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Image must be 2 MB or smaller");
         String contentType = file.getContentType();

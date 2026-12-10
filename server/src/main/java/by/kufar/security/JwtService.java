@@ -11,6 +11,11 @@ import java.nio.charset.StandardCharsets;
 import java.util.Date;
 
 @Service
+/**
+ * Сервис выпуска и проверки JWT-токенов.
+ * Токен подписывается симметричным секретом HMAC и содержит данные,
+ * необходимые для восстановления пользователя в JwtFilter.
+ */
 public class JwtService {
     private final SecretKey key;
 

@@ -15,6 +15,10 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
+/**
+ * Конфигурация Spring Security.
+ * Настраивает stateless-доступ по JWT, правила доступа к эндпоинтам и формат ошибок безопасности.
+ */
 public class SecurityConfig {
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, JwtFilter jwtFilter, ObjectMapper objectMapper) throws Exception {

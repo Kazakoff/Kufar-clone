@@ -3,5 +3,8 @@ package by.kufar.repository;
 import by.kufar.model.Item;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-// Базовый CRUD-репозиторий Spring Data JPA для сущностей объявлений.
+/**
+ * Репозиторий объявлений.
+ * JpaRepository предоставляет готовые CRUD-операции и сортировку без реализации SQL вручную.
+ */
 public interface ItemRepository extends JpaRepository<Item, Long> {}
