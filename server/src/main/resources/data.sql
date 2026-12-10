@@ -1,3 +1,5 @@
+-- Начальные данные загружаются после создания схемы благодаря defer-datasource-initialization.
+-- Пароль тестовых пользователей закодирован BCrypt; используемое значение совпадает у обоих аккаунтов.
 INSERT INTO app_user (login, password, email, first_name, last_name, phone, city, about, role, created_at)
 VALUES
 ('user1', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG', 'user1@example.com', 'Иван', 'Иванов', '+375291111111', 'Минск', 'Люблю находить полезные вещи.', 'USER', now()),

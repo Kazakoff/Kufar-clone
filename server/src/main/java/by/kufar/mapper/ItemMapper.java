@@ -8,6 +8,7 @@ import org.mapstruct.Mapping;
 
 @Mapper(componentModel = "spring")
 public interface ItemMapper {
+    // Для JSON формируется ссылка на эндпоинт изображения; сам массив байтов не отдается в ответе.
     @Mapping(target = "imageUrl", expression = "java(\"/api/items/\" + item.getId() + \"/image\")")
     @Mapping(target = "hasImage", expression = "java(item.getImage() != null && item.getImage().length > 0)")
     @Mapping(target = "sellerId", source = "seller.id")

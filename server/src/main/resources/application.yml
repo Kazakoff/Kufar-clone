@@ -1,4 +1,5 @@
 spring:
+  # Значения можно переопределить переменными окружения; приведенные значения подходят для локального запуска.
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/kufar_db}
     username: ${SPRING_DATASOURCE_USERNAME:kufar}

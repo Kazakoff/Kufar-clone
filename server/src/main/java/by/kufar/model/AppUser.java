@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "app_user")
 public class AppUser {
+    // Основная сущность пользователя; пароль хранится только в зашифрованном виде.
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

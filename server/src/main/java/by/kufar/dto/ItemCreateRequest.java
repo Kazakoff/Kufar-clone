@@ -4,6 +4,7 @@ import jakarta.validation.constraints.*;
 import org.springframework.web.multipart.MultipartFile;
 import java.math.BigDecimal;
 
+// Входная модель создания объявления: Bean Validation проверяет значения до выполнения контроллера.
 public class ItemCreateRequest {
     @NotBlank @Size(max = 200)
     private String title;

@@ -17,6 +17,7 @@ import java.util.Set;
 
 @Service
 public class ItemService {
+    // Ограничения дублируют настройки загрузки и дополнительно защищают логику публикации.
     private static final long MAX_IMAGE_SIZE = 2 * 1024 * 1024;
     private static final Set<String> IMAGE_TYPES = Set.of("image/jpeg", "image/png", "image/webp", "image/gif");
     private static final Set<String> SORT_FIELDS = Set.of("createdAt", "price", "city", "title");
@@ -32,10 +33,12 @@ public class ItemService {
 
     @Transactional(readOnly = true)
     public List<ItemResponse> search(String keyword, String city, Long sellerId, String sortBy, String direction) {
+        // Неизвестные поля и направление сортировки отклоняются вместо передачи данных в БД неявно.
         if (!SORT_FIELDS.contains(sortBy)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported sortBy");
         if (!direction.equalsIgnoreCase("asc") && !direction.equalsIgnoreCase("desc"))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "direction must be asc or desc");
         Sort sort = Sort.by(Sort.Direction.fromString(direction), sortBy);
+        // JPA получает отсортированный список; далее в памяти применяются текстовые фильтры приложения.
         return items.findAll(sort).stream()
                 .filter(item -> keyword == null || keyword.isBlank()
                         || contains(item.getTitle(), keyword) || contains(item.getDescription(), keyword))
@@ -60,6 +63,7 @@ public class ItemService {
     @Transactional
     public ItemResponse create(ItemCreateRequest request, Long userId) {
         var file = request.getImage();
+        // Проверяем наличие и тип файла до чтения его содержимого в байтовый массив.
         if (file == null || file.isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Image is required");
         if (file.getSize() > MAX_IMAGE_SIZE) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Image must be 2 MB or smaller");
         String contentType = file.getContentType();

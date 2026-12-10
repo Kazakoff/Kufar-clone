@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "item")
 public class Item {
+    // Сущность объявления хранит изображение в БД вместе с MIME-типом и ссылкой на продавца.
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

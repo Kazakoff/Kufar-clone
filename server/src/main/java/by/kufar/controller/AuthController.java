@@ -14,10 +14,12 @@ public class AuthController {
     private final JwtService jwt;
     public AuthController(UserService users, JwtService jwt) { this.users = users; this.jwt = jwt; }
 
+    // Создание пользователя: @Valid проверяет ограничения DTO до вызова бизнес-логики.
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     public UserResponse register(@Valid @RequestBody RegisterRequest request) { return users.register(request); }
 
+    // Вход проверяет пароль и возвращает JWT вместе с публичными данными пользователя.
     @PostMapping("/login")
     public LoginResponse login(@Valid @RequestBody LoginRequest request) {
         var user = users.authenticate(request.login(), request.password());

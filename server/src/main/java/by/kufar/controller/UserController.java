@@ -11,6 +11,7 @@ public class UserController {
     private final UserService users;
     public UserController(UserService users) { this.users = users; }
 
+    // Authentication доступен только для авторизованного пользователя; его principal хранит userId.
     @GetMapping("/me")
     public UserResponse me(Authentication authentication) {
         return users.get(((Number) authentication.getPrincipal()).longValue());

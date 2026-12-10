@@ -17,6 +17,7 @@ public class ItemController {
     private final ItemService items;
     public ItemController(ItemService items) { this.items = items; }
 
+    // Параметры поиска и сортировки передаются в сервис для фильтрации и формирования ответа.
     @GetMapping
     public List<ItemResponse> search(
             @RequestParam(required = false) String keyword,
@@ -30,6 +31,7 @@ public class ItemController {
     @GetMapping("/{id}")
     public ItemResponse get(@PathVariable Long id) { return items.get(id); }
 
+    // Изображение отдается отдельным HTTP-ответом и кэшируется клиентом на один день.
     @GetMapping("/{id}/image")
     public ResponseEntity<byte[]> image(@PathVariable Long id) {
         var item = items.find(id);
@@ -44,6 +46,7 @@ public class ItemController {
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(org.springframework.http.HttpStatus.CREATED)
     public ItemResponse create(@Valid @ModelAttribute ItemCreateRequest request, Authentication authentication) {
+        // Principal содержит идентификатор пользователя, извлеченный JwtFilter из JWT-токена.
         return items.create(request, ((Number) authentication.getPrincipal()).longValue());
     }
 }

@@ -23,11 +23,14 @@ public class UserService {
     }
 
     public UserResponse register(RegisterRequest request) {
+        // Пустой email не сохраняется: поле должно оставаться nullable для пользователей без адреса.
         String email = request.email() == null || request.email().isBlank() ? null : request.email().trim();
+        // Конфликт обнаруживается до сохранения, чтобы сохранить уникальные login/email.
         if (users.existsByLogin(request.login()) || (email != null && users.existsByEmail(email)))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Login or email is already registered");
         AppUser user = mapper.toEntity(request);
         user.setEmail(email);
+        // Пароль никогда не сохраняется в открытом виде: используется BCrypt через PasswordEncoder.
         user.setPassword(encoder.encode(request.password()));
         return mapper.toResponse(users.save(user));
     }
@@ -44,6 +47,7 @@ public class UserService {
 
     public AppUser authenticate(String login, String password) {
         AppUser user = users.findByLogin(login).orElse(null);
+        // Не раскрываем, существует ли логин: одинаковое сообщение используется для всех ошибок входа.
         if (user == null || !encoder.matches(password, user.getPassword()))
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid login or password");
         return user;

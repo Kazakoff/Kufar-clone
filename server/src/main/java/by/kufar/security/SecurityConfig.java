@@ -18,6 +18,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, JwtFilter jwtFilter, ObjectMapper objectMapper) throws Exception {
+        // API является stateless-приложением: CSRF и серверные HTTP-сессии не используются.
         return http.csrf(csrf -> csrf.disable())
                 .formLogin(form -> form.disable())
                 .httpBasic(basic -> basic.disable())
@@ -42,6 +43,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/items").authenticated()
                         .requestMatchers("/api/auth/**", "/api/items/**", "/api/users/*").permitAll()
                         .anyRequest().permitAll())
+                // JwtFilter считывает Bearer-токен до стандартного фильтра аутентификации Spring.
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }

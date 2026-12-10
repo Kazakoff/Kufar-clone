@@ -25,6 +25,7 @@ public class JwtFilter extends OncePerRequestFilter {
         if (header != null && header.startsWith("Bearer ")) {
             try {
                 Claims claims = jwtService.parse(header.substring(7));
+                // Числовой userId становится principal для удобного использования в контроллерах.
                 var auth = new UsernamePasswordAuthenticationToken(
                         claims.get("userId", Number.class).longValue(),
                         null,

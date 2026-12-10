@@ -16,17 +16,20 @@ public class JwtService {
 
     public JwtService(@Value("${app.jwt-secret}") String secret) {
         byte[] bytes = secret.getBytes(StandardCharsets.UTF_8);
+        // Короткий ключ небезопасен для HMAC-подписи и отклоняется при старте приложения.
         if (bytes.length < 32) throw new IllegalArgumentException("JWT_SECRET must be at least 32 bytes");
         key = Keys.hmacShaKeyFor(bytes);
     }
 
     public String generate(AppUser user) {
+        // Claims содержат идентификатор и роль для последующей установки Authentication.
         return Jwts.builder()
                 .subject(user.getLogin())
                 .claim("userId", user.getId())
                 .claim("login", user.getLogin())
                 .claim("role", user.getRole())
                 .issuedAt(new Date())
+                // Токен действителен в течение суток.
                 .expiration(new Date(System.currentTimeMillis() + 86_400_000))
                 .signWith(key)
                 .compact();
